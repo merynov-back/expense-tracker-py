@@ -1,6 +1,7 @@
 from uuid import UUID
 
 from sqlalchemy import column, delete, exists, func, select, table, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.categories.models import Category
@@ -11,6 +12,10 @@ logger = get_logger(__name__)
 # Lightweight reference to the expenses table for the EXISTS check from
 # spec.md, without importing the expenses module (import-linter boundary).
 expenses_table = table("expenses", column("category_id"))
+
+
+class CategoryInUseError(Exception):
+    """DELETE was rejected by FK ON DELETE RESTRICT (category has expenses)."""
 
 
 class CategoriesRepository:
@@ -42,4 +47,9 @@ class CategoriesRepository:
         statement = (
             delete(Category).where(Category.id == category_id).returning(Category.id)
         )
-        return (await self._session.scalars(statement)).one_or_none() is not None
+        try:
+            result = await self._session.scalars(statement)
+        except IntegrityError as exc:
+            logger.info("delete category %s rejected by FK RESTRICT", category_id)
+            raise CategoryInUseError(str(category_id)) from exc
+        return result.one_or_none() is not None

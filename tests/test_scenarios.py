@@ -1,7 +1,12 @@
 from uuid import UUID, uuid4
 
+import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import create_async_engine
 
+from app.categories.repository import CategoriesRepository
+from app.core.config import get_database_url
 from tests.seed import (
     ADMIN_ID,
     ADVERTISING_ID,
@@ -235,6 +240,62 @@ def test_delete_category_by_member(client: TestClient) -> None:
 def test_delete_unknown_category(client: TestClient) -> None:
     response = client.delete(f"/categories/{uuid4()}", headers=as_user(ADMIN_ID))
     assert response.status_code == 404
+
+
+def test_delete_category_after_expense_added(client: TestClient) -> None:
+    payload = {**NEW_EXPENSE, "category_id": str(PRINT_ID)}
+    created = client.post("/expenses", json=payload, headers=as_user(MEMBER_ID))
+    assert created.status_code == 201
+
+    response = client.delete(f"/categories/{PRINT_ID}", headers=as_user(ADMIN_ID))
+    assert response.status_code == 409
+    assert error_code(response.json()) == "CONFLICT"
+
+
+async def _insert_expense_concurrently(category_id: UUID) -> None:
+    """Another transaction commits an expense into the category."""
+    engine = create_async_engine(get_database_url())
+    async with engine.begin() as connection:
+        await connection.execute(
+            text(
+                "INSERT INTO expenses "
+                "(id, campaign, category_id, amount, currency, spent_on, created_by) "
+                "VALUES (:id, :campaign, :category_id, 1, 'USD', '2026-03-10', "
+                ":created_by)"
+            ),
+            {
+                "id": uuid4(),
+                "campaign": CAMPAIGN,
+                "category_id": category_id,
+                "created_by": MEMBER_ID,
+            },
+        )
+    await engine.dispose()
+
+
+def test_delete_category_race_is_stopped_by_fk_restrict(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original_has_expenses = CategoriesRepository.has_expenses
+
+    async def has_expenses_then_race(
+        self: CategoriesRepository, category_id: UUID
+    ) -> bool:
+        result = await original_has_expenses(self, category_id)
+        await _insert_expense_concurrently(category_id)
+        return result
+
+    monkeypatch.setattr(CategoriesRepository, "has_expenses", has_expenses_then_race)
+
+    response = client.delete(f"/categories/{PRINT_ID}", headers=as_user(ADMIN_ID))
+    assert response.status_code == 409
+    assert error_code(response.json()) == "CONFLICT"
+
+    monkeypatch.undo()
+    still_exists = client.post(
+        f"/categories/{PRINT_ID}/archive", headers=as_user(ADMIN_ID)
+    )
+    assert still_exists.status_code == 200
 
 
 # 6. Deactivate user

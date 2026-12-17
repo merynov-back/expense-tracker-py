@@ -1,7 +1,7 @@
 from uuid import UUID
 
 from app.categories.models import Category
-from app.categories.repository import CategoriesRepository
+from app.categories.repository import CategoriesRepository, CategoryInUseError
 from app.core.db import SessionDep
 from app.core.errors import ConflictError, NotFoundError, UnprocessableError
 from app.core.log import get_logger
@@ -30,7 +30,12 @@ class CategoriesService:
         logger.info("delete category %s", category_id)
         if await self._repository.has_expenses(category_id):
             raise ConflictError("Category has expenses")
-        if not await self._repository.delete(category_id):
+        try:
+            deleted = await self._repository.delete(category_id)
+        except CategoryInUseError as exc:
+            # An expense appeared after the EXISTS check: FK RESTRICT protects.
+            raise ConflictError("Category has expenses") from exc
+        if not deleted:
             raise NotFoundError("Category not found")
 
 
