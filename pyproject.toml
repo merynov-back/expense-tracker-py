@@ -33,3 +33,6 @@ layers = [
     "app.users",
     "app.core",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
