@@ -5,6 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import InterfaceError, OperationalError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.log import get_logger
@@ -52,6 +53,8 @@ class ServiceUnavailableError(AppError):
     code = "SERVICE_UNAVAILABLE"
 
 
+DATABASE_UNAVAILABLE = (OperationalError, InterfaceError, ConnectionError)
+
 SPEC_CODES = {
     400: "BAD_REQUEST",
     401: "UNAUTHORIZED",
@@ -86,6 +89,9 @@ async def handle_error(request: Request, exc: Exception) -> JSONResponse:
         code = SPEC_CODES.get(status, HTTPStatus(status).name)
         logger.info("error %s %s", status, code)
         return _response(status, code, str(exc.detail), None)
+    if isinstance(exc, DATABASE_UNAVAILABLE):
+        logger.error("database is unavailable: %s", exc)
+        return _response(503, "SERVICE_UNAVAILABLE", "Database is unavailable", None)
     logger.exception("unhandled error")
     return _response(500, "INTERNAL_ERROR", "Internal server error", None)
 
@@ -95,6 +101,7 @@ def register_error_handler(app: FastAPI) -> None:
         AppError,
         RequestValidationError,
         StarletteHTTPException,
+        *DATABASE_UNAVAILABLE,
         Exception,
     ):
         app.add_exception_handler(exc_type, handle_error)

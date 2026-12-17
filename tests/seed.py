@@ -1,4 +1,4 @@
-"""Static data for the in-memory prototype (no DB)."""
+"""Static test data, inserted into the test database by tests/conftest.py."""
 
 from datetime import UTC, date, datetime
 from decimal import Decimal
@@ -27,26 +27,50 @@ CAMPAIGN = "spring-2026"
 
 def seed_users() -> list[User]:
     return [
-        User(ADMIN_ID, "admin@example.com", "Admin", "admin", True, CREATED_AT),
-        User(MEMBER_ID, "member@example.com", "Member", "member", True, CREATED_AT),
         User(
-            OTHER_MEMBER_ID,
-            "other@example.com",
-            "Other Member",
-            "member",
-            True,
-            CREATED_AT,
+            id=ADMIN_ID,
+            email="admin@example.com",
+            full_name="Admin",
+            role="admin",
+            is_active=True,
+            created_at=CREATED_AT,
+        ),
+        User(
+            id=MEMBER_ID,
+            email="member@example.com",
+            full_name="Member",
+            role="member",
+            is_active=True,
+            created_at=CREATED_AT,
+        ),
+        User(
+            id=OTHER_MEMBER_ID,
+            email="other@example.com",
+            full_name="Other Member",
+            role="member",
+            is_active=True,
+            created_at=CREATED_AT,
         ),
     ]
 
 
+def _category(category_id: UUID, name: str) -> Category:
+    return Category(
+        id=category_id,
+        name=name,
+        description=None,
+        is_archived=False,
+        created_by=ADMIN_ID,
+        created_at=CREATED_AT,
+        updated_at=CREATED_AT,
+    )
+
+
 def seed_categories() -> list[Category]:
     return [
-        Category(
-            ADVERTISING_ID, "Advertising", None, False, ADMIN_ID, CREATED_AT, CREATED_AT
-        ),
-        Category(EVENTS_ID, "Events", None, False, ADMIN_ID, CREATED_AT, CREATED_AT),
-        Category(PRINT_ID, "Print", None, False, ADMIN_ID, CREATED_AT, CREATED_AT),
+        _category(ADVERTISING_ID, "Advertising"),
+        _category(EVENTS_ID, "Events"),
+        _category(PRINT_ID, "Print"),
     ]
 
 

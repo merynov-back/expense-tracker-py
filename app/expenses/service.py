@@ -1,9 +1,11 @@
-from datetime import UTC, date, datetime
+from datetime import date
+from typing import Annotated
 from uuid import UUID, uuid4
 
-from fastapi import Request
+from fastapi import Depends
 
-from app.categories.service import CategoriesService
+from app.categories.service import CategoriesService, get_categories_service
+from app.core.db import SessionDep
 from app.core.errors import ConflictError, ForbiddenError, NotFoundError
 from app.core.log import get_logger
 from app.expenses.models import Expense, ExpenseCreate, ExpenseUpdate, SummaryRow
@@ -28,15 +30,7 @@ class ExpensesService:
     async def create(self, data: ExpenseCreate, user: User) -> Expense:
         logger.info("create expense by user %s", user.id)
         await self._categories.ensure_active(data.category_id)
-        now = datetime.now(UTC)
-        expense = Expense(
-            id=uuid4(),
-            **data.model_dump(),
-            created_by=user.id,
-            created_at=now,
-            updated_at=now,
-            version=1,
-        )
+        expense = Expense(id=uuid4(), **data.model_dump(), created_by=user.id)
         return await self._repository.add(expense)
 
     async def update(
@@ -70,6 +64,8 @@ class ExpensesService:
         return await self._repository.summary(campaign, date_from, date_to)
 
 
-def get_expenses_service(request: Request) -> ExpensesService:
-    service: ExpensesService = request.app.state.expenses_service
-    return service
+def get_expenses_service(
+    session: SessionDep,
+    categories: Annotated[CategoriesService, Depends(get_categories_service)],
+) -> ExpensesService:
+    return ExpensesService(ExpensesRepository(session), categories)

@@ -2,7 +2,7 @@ from uuid import UUID, uuid4
 
 from fastapi.testclient import TestClient
 
-from app.seed import (
+from tests.seed import (
     ADMIN_ID,
     ADVERTISING_ID,
     CAMPAIGN,

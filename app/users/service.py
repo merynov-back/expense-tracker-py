@@ -1,9 +1,10 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import Depends, Request
+from fastapi import Depends
 
 from app.core.auth import get_current_user_id
+from app.core.db import SessionDep
 from app.core.errors import ForbiddenError, NotFoundError, UnauthorizedError
 from app.core.log import get_logger
 from app.users.models import User
@@ -41,9 +42,8 @@ class UsersService:
         return user
 
 
-def get_users_service(request: Request) -> UsersService:
-    service: UsersService = request.app.state.users_service
-    return service
+def get_users_service(session: SessionDep) -> UsersService:
+    return UsersService(UsersRepository(session))
 
 
 async def get_current_user(

@@ -1,32 +1,45 @@
-from dataclasses import replace
-from datetime import UTC, datetime
 from uuid import UUID
+
+from sqlalchemy import column, delete, exists, func, select, table, update
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.categories.models import Category
 from app.core.log import get_logger
 
 logger = get_logger(__name__)
 
+# Lightweight reference to the expenses table for the EXISTS check from
+# spec.md, without importing the expenses module (import-linter boundary).
+expenses_table = table("expenses", column("category_id"))
+
 
 class CategoriesRepository:
-    """In-memory storage (prototype without DB)."""
-
-    def __init__(self, categories: list[Category]) -> None:
-        self._categories = {category.id: category for category in categories}
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
 
     async def get(self, category_id: UUID) -> Category | None:
         logger.info("get category %s", category_id)
-        return self._categories.get(category_id)
+        return await self._session.get(Category, category_id)
 
     async def archive(self, category_id: UUID) -> Category | None:
         logger.info("archive category %s", category_id)
-        category = self._categories.get(category_id)
-        if category is None:
-            return None
-        updated = replace(category, is_archived=True, updated_at=datetime.now(UTC))
-        self._categories[category_id] = updated
-        return updated
+        statement = (
+            update(Category)
+            .where(Category.id == category_id)
+            .values(is_archived=True, updated_at=func.now())
+            .returning(Category)
+            .execution_options(populate_existing=True)
+        )
+        return (await self._session.scalars(statement)).one_or_none()
+
+    async def has_expenses(self, category_id: UUID) -> bool:
+        logger.info("check expenses in category %s", category_id)
+        statement = select(exists().where(expenses_table.c.category_id == category_id))
+        return bool(await self._session.scalar(statement))
 
     async def delete(self, category_id: UUID) -> bool:
         logger.info("delete category %s", category_id)
-        return self._categories.pop(category_id, None) is not None
+        statement = (
+            delete(Category).where(Category.id == category_id).returning(Category.id)
+        )
+        return (await self._session.scalars(statement)).one_or_none() is not None

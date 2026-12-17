@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 
 from app.core.errors import ServiceUnavailableError
 from app.main import create_app
-from app.seed import CAMPAIGN, MEMBER_ID, PRINT_ID
+from tests.seed import CAMPAIGN, MEMBER_ID, PRINT_ID
 
 MEMBER = {"X-User-Id": str(MEMBER_ID)}
 
@@ -80,12 +80,17 @@ def test_500_and_503_go_through_global_handler() -> None:
     async def db_down() -> None:
         raise ServiceUnavailableError("Database is unavailable")
 
+    @app.get("/db-connection-lost")
+    async def db_connection_lost() -> None:
+        raise ConnectionRefusedError("connection refused")
+
     with TestClient(app, raise_server_exceptions=False) as client:
         response = client.get("/boom")
         assert response.status_code == 500
         assert_error(response.json(), "INTERNAL_ERROR")
         assert "secret" not in response.text
 
-        response = client.get("/db-down")
-        assert response.status_code == 503
-        assert_error(response.json(), "SERVICE_UNAVAILABLE")
+        for path in ("/db-down", "/db-connection-lost"):
+            response = client.get(path)
+            assert response.status_code == 503
+            assert_error(response.json(), "SERVICE_UNAVAILABLE")

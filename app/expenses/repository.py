@@ -1,9 +1,9 @@
-from collections import defaultdict
-from dataclasses import replace
-from datetime import UTC, date, datetime
-from decimal import Decimal
+from datetime import date
 from typing import Any
 from uuid import UUID
+
+from sqlalchemy import delete, func, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.log import get_logger
 from app.expenses.models import Expense, SummaryRow
@@ -12,55 +12,60 @@ logger = get_logger(__name__)
 
 
 class ExpensesRepository:
-    """In-memory storage (prototype without DB)."""
-
-    def __init__(self, expenses: list[Expense]) -> None:
-        self._expenses = {expense.id: expense for expense in expenses}
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
 
     async def add(self, expense: Expense) -> Expense:
         logger.info("add expense %s", expense.id)
-        self._expenses[expense.id] = expense
+        self._session.add(expense)
+        await self._session.flush()
+        await self._session.refresh(expense)
         return expense
 
     async def get(self, expense_id: UUID) -> Expense | None:
         logger.info("get expense %s", expense_id)
-        return self._expenses.get(expense_id)
+        return await self._session.get(Expense, expense_id)
 
     async def update(
         self, expense_id: UUID, version: int, changes: dict[str, Any]
     ) -> Expense | None:
-        """Same semantics as UPDATE ... WHERE id = :id AND version = :version."""
+        """UPDATE ... WHERE id = :id AND version = :version RETURNING *."""
         logger.info("update expense %s version %s", expense_id, version)
-        current = self._expenses.get(expense_id)
-        if current is None or current.version != version:
-            return None
-        updated = replace(
-            current,
-            **changes,
-            version=current.version + 1,
-            updated_at=datetime.now(UTC),
+        statement = (
+            update(Expense)
+            .where(Expense.id == expense_id, Expense.version == version)
+            .values(**changes, version=Expense.version + 1, updated_at=func.now())
+            .returning(Expense)
+            .execution_options(populate_existing=True)
         )
-        self._expenses[expense_id] = updated
-        return updated
+        return (await self._session.scalars(statement)).one_or_none()
 
     async def delete(self, expense_id: UUID) -> bool:
         logger.info("delete expense %s", expense_id)
-        return self._expenses.pop(expense_id, None) is not None
-
-    async def has_expenses(self, category_id: UUID) -> bool:
-        logger.info("check expenses in category %s", category_id)
-        return any(e.category_id == category_id for e in self._expenses.values())
+        statement = (
+            delete(Expense).where(Expense.id == expense_id).returning(Expense.id)
+        )
+        return (await self._session.scalars(statement)).one_or_none() is not None
 
     async def summary(
         self, campaign: str, date_from: date, date_to: date
     ) -> list[SummaryRow]:
         """GROUP BY category_id, currency; no currency conversion."""
         logger.info("summary campaign=%s from=%s to=%s", campaign, date_from, date_to)
-        totals: dict[tuple[UUID, str], Decimal] = defaultdict(Decimal)
-        for e in self._expenses.values():
-            if e.campaign == campaign and date_from <= e.spent_on <= date_to:
-                totals[(e.category_id, e.currency)] += e.amount
+        statement = (
+            select(
+                Expense.category_id,
+                Expense.currency,
+                func.sum(Expense.amount).label("total"),
+            )
+            .where(
+                Expense.campaign == campaign,
+                Expense.spent_on.between(date_from, date_to),
+            )
+            .group_by(Expense.category_id, Expense.currency)
+        )
+        rows = await self._session.execute(statement)
         return [
             SummaryRow(category_id=category_id, currency=currency, total=total)
-            for (category_id, currency), total in totals.items()
+            for category_id, currency, total in rows
         ]

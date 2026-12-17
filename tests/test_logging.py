@@ -3,7 +3,7 @@ import logging
 import pytest
 from fastapi.testclient import TestClient
 
-from app.seed import MEMBER_EXPENSE_ID, MEMBER_ID
+from tests.seed import MEMBER_EXPENSE_ID, MEMBER_ID
 
 
 def ids_by_logger(records: list[logging.LogRecord]) -> dict[str, set[str]]:
