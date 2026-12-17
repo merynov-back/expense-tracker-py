@@ -4,6 +4,7 @@ version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.20.1",
+    "asyncpg>=0.32.0",
     "fastapi>=0.168.2",
     "pydantic>=2.14.4",
     "sqlalchemy[asyncio]>=2.1.10",
@@ -11,6 +12,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.18.1",
     "import-linter>=2.18",
     "mypy>=2.5.0",
     "pytest>=9.2.0",

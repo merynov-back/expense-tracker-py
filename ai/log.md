@@ -58,3 +58,45 @@
 | `make check` падав з кодом 5 — немає тестів | AI: запуск `make check` | smoke-тест (`c013faf`) |
 | `ModuleNotFoundError: app` у pytest | AI: запуск тесту | `pythonpath = ["."]` у `pyproject.toml` (`c013faf`) |
 | `tests/__pycache__/*.pyc` потрапив у коміт (кеш від запуску тестів з IDE) | AI: `git log --stat` після коміту | прибрано через `--amend` до push (remote відсутній); далі `.gitignore` (`111e736`) |
+
+---
+
+# AI-лог: гілка `feat/lab2-db-integration`
+
+## 1. spec.md і ADR 0002 — `0f67c23`
+
+- **Користувач — задача:** доповнити `spec.md` (сценарії, схема БД, SQL-запити, помилки 400–503); ADR 0002: PostgreSQL 16 + SQLAlchemy async + asyncpg + Alembic, `Depends` + `contextvars` для `business_process_id`, один глобальний обробник помилок.
+- **AI:** написав spec і ADR.
+- **Користувач — рев'ю і правки:** додати альтернативу B2 (явний параметр) і вказати вибір B1 проти B2.
+- **AI:** вніс правки, закомітив.
+
+## 2. Прототип на статиці — `d1d1f6f`
+
+- **Користувач — задача:** усі сценарії на даних у пам'яті; шари за spec/ADR 0002; middleware з `contextvars`; один обробник помилок; тести.
+- **AI:** реалізував; тимчасові рішення — `X-User-Id` і адаптер у `main.py`.
+- **Користувач — рев'ю і правки:** PATCH лише з переданими полями та `version` (`409`); перевід у архівну категорію → `422` з тестом.
+- **AI:** посилив тести, закомітив.
+
+## 3. PostgreSQL 16 + Alembic — `ed52aef`
+
+- **Користувач — задача:** asyncpg, PostgreSQL 16 на порту `5435`, міграція за схемою spec, `SELECT now()` на старті, репозиторії на SQLAlchemy 2 async.
+- **AI:** контейнер, міграція `0001`, транзакція на запит, `EXISTS` перед видаленням категорії, `503` при втраті з'єднання.
+- **Користувач — рев'ю і правки:** окрема БД `expense_tracker_test` через `TEST_DATABASE_URL`; seed → `tests/seed.py`.
+- **AI:** вніс правки, закомітив.
+
+## 4. Аудит, DEFENSE-lab2.md, FK → 409 — `9f4deac`
+
+- **Користувач — задача:** аудит коду, міграцій і тестів; `DEFENSE-lab2.md`.
+- **AI:** написав; знайшов гонку `EXISTS` → `DELETE` категорії з `500`.
+- **Користувач — рев'ю і правки:** перехоплювати `IntegrityError` у репозиторії/сервісі → `409`, без `try/except` у роутері; тест на гонку.
+- **AI:** `IntegrityError` → `CategoryInUseError` → `ConflictError` (`409`), тест, закомітив.
+
+## Перевірки та виправлені помилки (lab2)
+
+| Що | Виправлення |
+|----|-------------|
+| Deprecation `httpx` у `TestClient` | `httpx2` (`d1d1f6f`) |
+| `alembic/env.py` вимикав логери `app.*` | `disable_existing_loggers=False` (`ed52aef`) |
+| Тести перезаписували основну БД | `expense_tracker_test` (`ed52aef`) |
+| Гонка видалення категорії → `500` | `IntegrityError` → `409` + тест (`9f4deac`) |
+| `make check` | ruff, mypy, import-linter без зауважень; `44 passed` |
