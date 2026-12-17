@@ -1,0 +1,35 @@
+[project]
+name = "campaign-expense-tracker"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.20.1",
+    "fastapi>=0.168.2",
+    "pydantic>=2.14.4",
+    "sqlalchemy[asyncio]>=2.1.10",
+]
+
+[dependency-groups]
+dev = [
+    "import-linter>=2.18",
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.mypy]
+strict = true
+packages = ["app"]
+
+[tool.importlinter]
+root_package = "app"
+
+[[tool.importlinter.contracts]]
+name = "Module boundaries (spec.md)"
+type = "layers"
+layers = [
+    "app.expenses",
+    "app.categories",
+    "app.users",
+    "app.core",
+]
