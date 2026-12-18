@@ -1,4 +1,4 @@
-.PHONY: format lint typecheck lint-imports test check hooks db mutation indexes data seed verify-staging watch-deploy
+.PHONY: format lint typecheck lint-imports test check hooks db mutation indexes data seed verify-staging watch-deploy seed-load load profile explain
 
 format:
 	uv run ruff format
@@ -17,6 +17,8 @@ test: db
 	uv run pytest
 	uv run pytest tests/unit -q --cov-fail-under=0 --cov-report=
 	uv run coverage report --include=app/core/db.py --fail-under=100
+	uv run pytest libs/auth/tests -q --cov-fail-under=0 --cov-report=
+	uv run coverage report --include='libs/auth/src/*' --fail-under=100
 
 check: lint typecheck lint-imports test
 
@@ -47,3 +49,15 @@ verify-staging:
 
 watch-deploy:
 	uv run python -m scripts.watch_deploy
+
+seed-load:
+	uv run python -m scripts.seed_load
+
+load: db seed-load
+	uv run python -m scripts.run_load
+
+profile: db seed-load
+	uv run python -m scripts.profile_load
+
+explain: db seed-load
+	uv run python -m scripts.explain_queries

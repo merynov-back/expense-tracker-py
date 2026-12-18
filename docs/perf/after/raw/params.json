@@ -1,0 +1,34 @@
+{
+  "locustfile": "tests/load/locustfile.py",
+  "users": 20,
+  "spawn_rate": 20,
+  "duration_seconds": 60,
+  "host": "http://127.0.0.1:8765",
+  "database": "expense_tracker_load",
+  "runs": [
+    {
+      "run": "run1",
+      "version": {
+        "sha": "d8ea32ecbade7f2fe7de97021f93f4a8357b83e0"
+      },
+      "wall_seconds": 60.25,
+      "server_cpu_seconds": 17.06
+    },
+    {
+      "run": "run2",
+      "version": {
+        "sha": "d8ea32ecbade7f2fe7de97021f93f4a8357b83e0"
+      },
+      "wall_seconds": 60.21,
+      "server_cpu_seconds": 17.2
+    },
+    {
+      "run": "run3",
+      "version": {
+        "sha": "d8ea32ecbade7f2fe7de97021f93f4a8357b83e0"
+      },
+      "wall_seconds": 60.27,
+      "server_cpu_seconds": 17.3
+    }
+  ]
+}

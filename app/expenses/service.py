@@ -17,12 +17,12 @@ from app.expenses.models import (
     SummaryRow,
 )
 from app.expenses.repository import ExpensesRepository
-from app.users.service import User
+from app.users.service import Principal
 
 logger = get_logger(__name__)
 
 
-def _ensure_author_or_admin(expense: Expense, user: User) -> None:
+def _ensure_author_or_admin(expense: Expense, user: Principal) -> None:
     if user.role != "admin" and expense.created_by != user.id:
         raise ForbiddenError("Only the author or an admin can change this expense")
 
@@ -33,7 +33,7 @@ class ExpensesService:
         self._categories = categories
 
     async def create(
-        self, data: ExpenseCreate, user: User, idempotency_key: str | None
+        self, data: ExpenseCreate, user: Principal, idempotency_key: str | None
     ) -> StoredResponse:
         logger.info("create expense by user %s", user.id)
         # Generated once, before the retry loop (ADR 0003).
@@ -59,7 +59,7 @@ class ExpensesService:
         return await self._tx.run(work, retry=True)
 
     async def update(
-        self, expense_id: UUID, data: ExpenseUpdate, user: User
+        self, expense_id: UUID, data: ExpenseUpdate, user: Principal
     ) -> Expense:
         logger.info("update expense %s by user %s", expense_id, user.id)
 
@@ -79,7 +79,7 @@ class ExpensesService:
 
         return await self._tx.run(work, retry=True)
 
-    async def delete(self, expense_id: UUID, user: User) -> None:
+    async def delete(self, expense_id: UUID, user: Principal) -> None:
         logger.info("delete expense %s by user %s", expense_id, user.id)
 
         async def work(session: Session) -> None:

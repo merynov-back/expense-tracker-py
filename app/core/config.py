@@ -14,3 +14,8 @@ def get_database_url() -> str:
 def get_git_sha() -> str:
     """SHA of the deployed commit: Render sets RENDER_GIT_COMMIT, others GIT_SHA."""
     return os.environ.get("RENDER_GIT_COMMIT") or os.environ.get("GIT_SHA") or "unknown"
+
+
+def get_auth_cache_ttl_seconds() -> float:
+    """adr/0006: TTL of the authentication cache; 0 disables the cache."""
+    return float(os.environ.get("AUTH_CACHE_TTL_SECONDS", "5"))

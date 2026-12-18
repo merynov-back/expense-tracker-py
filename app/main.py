@@ -17,6 +17,7 @@ from app.core.log import configure_logging
 from app.core.middleware import BusinessProcessMiddleware
 from app.expenses.router import router as expenses_router
 from app.users.router import router as users_router
+from app.users.service import create_authenticator
 
 
 def create_app(database_url: str | None = None) -> FastAPI:
@@ -28,9 +29,9 @@ def create_app(database_url: str | None = None) -> FastAPI:
         engine = create_engine(url)
         try:
             await check_database(engine)
-            app.state.transaction_runner = TransactionRunner(
-                create_sessionmaker(engine)
-            )
+            runner = TransactionRunner(create_sessionmaker(engine))
+            app.state.transaction_runner = runner
+            app.state.authenticator = create_authenticator(runner)
             yield
         finally:
             await engine.dispose()

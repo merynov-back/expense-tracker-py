@@ -15,14 +15,14 @@ from app.expenses.models import (
     SummaryRow,
 )
 from app.expenses.service import ExpensesService, get_expenses_service
-from app.users.service import User, get_current_user
+from app.users.service import Principal, get_current_user
 
 logger = get_logger(__name__)
 
 router = APIRouter(prefix="/expenses", tags=["expenses"])
 
 Service = Annotated[ExpensesService, Depends(get_expenses_service)]
-CurrentUser = Annotated[User, Depends(get_current_user)]
+CurrentUser = Annotated[Principal, Depends(get_current_user)]
 
 
 @router.post("", status_code=201, response_model=ExpenseOut)
