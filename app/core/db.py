@@ -93,11 +93,17 @@ class TransactionRunner:
                             result = await work(session)
                             phase = "commit"
                     except Exception as exc:
-                        logger.warning(
-                            "transaction rollback (%s, sqlstate=%s)",
-                            type(exc).__name__,
-                            _sqlstate(exc),
-                        )
+                        if phase == "commit" and isinstance(exc, DATABASE_UNAVAILABLE):
+                            logger.warning(
+                                "transaction commit failed, outcome unknown (%s)",
+                                type(exc).__name__,
+                            )
+                        else:
+                            logger.warning(
+                                "transaction rollback (%s, sqlstate=%s)",
+                                type(exc).__name__,
+                                _sqlstate(exc),
+                            )
                         raise
                     logger.info("transaction commit")
                 return result
