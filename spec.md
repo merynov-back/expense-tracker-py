@@ -14,13 +14,7 @@
 | `expenses`   | витрати кампаній, агрегати              | `core`, `users`, `categories` (service) | —                          |
 | `core`       | конфіг, сесія БД, помилки, auth-залежності | —                                    | будь-які доменні модулі    |
 
-## Сутності
-
-- **User**: `id (UUID)`, `email (unique)`, `full_name`, `role (admin|member)`, `is_active`, `created_at`.
-- **Category**: `id`, `name (unique, без урахування регістру)`, `description?`, `is_archived`, `created_by → User`, `created_at`, `updated_at`.
-- **Expense**: `id`, `campaign` (рядок-ідентифікатор кампанії), `category_id → Category`, `amount (Decimal(12,2), > 0)`, `currency (ISO 4217, 3 символи)`, `spent_on (date)`, `note?`, `created_by → User`, `created_at`, `updated_at`, `version (int)` — для оптимістичного блокування.
-
-Схема БД і основні SQL-запити — [docs/db.md](docs/db.md), ER-діаграма — [docs/er.md](docs/er.md).
+Сутності, схема БД і SQL - [docs/db.md](docs/db.md), ER-діаграма - [docs/er.md](docs/er.md)
 
 ## Сценарії та очікувана поведінка
 
