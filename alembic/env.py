@@ -64,6 +64,8 @@ def do_run_migrations(connection: Connection) -> None:
     context.configure(connection=connection, target_metadata=target_metadata)
 
     with context.begin_transaction():
+        # Fail fast with 55P03 instead of waiting behind another transaction.
+        context.execute("SET lock_timeout = '5s'")
         context.run_migrations()
 
 

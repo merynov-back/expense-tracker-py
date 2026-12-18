@@ -1,4 +1,4 @@
-.PHONY: format lint typecheck lint-imports test check hooks db mutation
+.PHONY: format lint typecheck lint-imports test check hooks db mutation indexes data seed
 
 format:
 	uv run ruff format
@@ -31,3 +31,12 @@ db:
 mutation:
 	uv run mutmut run
 	uv run mutmut results
+
+indexes:
+	uv run python -m scripts.create_indexes
+
+data:
+	uv run python -m scripts.data_migrations
+
+seed:
+	uv run python -m scripts.seed_local
