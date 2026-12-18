@@ -8,7 +8,7 @@ DEFAULT_DATABASE_URL = (
 
 
 def get_database_url() -> str:
-    return os.environ.get("DATABASE_URL", DEFAULT_DATABASE_URL)
+    return os.environ.get('DATABASE_URL', DEFAULT_DATABASE_URL)
 
 
 def get_git_sha() -> str:
