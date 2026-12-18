@@ -1,10 +1,8 @@
 from uuid import UUID
 
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.categories.models import Category
 from app.categories.repository import CategoriesRepository, CategoryInUseError
-from app.core.db import TransactionDep, TransactionRunner
+from app.core.db import Session, TransactionDep, TransactionRunner
 from app.core.errors import ConflictError, NotFoundError, UnprocessableError
 from app.core.log import get_logger
 
@@ -15,7 +13,7 @@ class CategoriesService:
     def __init__(self, tx: TransactionRunner) -> None:
         self._tx = tx
 
-    async def ensure_active(self, session: AsyncSession, category_id: UUID) -> None:
+    async def ensure_active(self, session: Session, category_id: UUID) -> None:
         """Runs inside the caller's transaction (e.g. expense create/update)."""
         logger.info("ensure category %s is active", category_id)
         category = await CategoriesRepository(session).get(category_id)
@@ -25,7 +23,7 @@ class CategoriesService:
     async def archive(self, category_id: UUID) -> Category:
         logger.info("archive category %s", category_id)
 
-        async def work(session: AsyncSession) -> Category:
+        async def work(session: Session) -> Category:
             category = await CategoriesRepository(session).archive(category_id)
             if category is None:
                 raise NotFoundError("Category not found")
@@ -36,7 +34,7 @@ class CategoriesService:
     async def delete(self, category_id: UUID) -> None:
         logger.info("delete category %s", category_id)
 
-        async def work(session: AsyncSession) -> None:
+        async def work(session: Session) -> None:
             repository = CategoriesRepository(session)
             if await repository.has_expenses(category_id):
                 raise ConflictError("Category has expenses")

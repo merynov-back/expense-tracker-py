@@ -2,10 +2,9 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import Depends
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth import get_current_user_id
-from app.core.db import TransactionDep, TransactionRunner
+from app.core.db import Session, TransactionDep, TransactionRunner
 from app.core.errors import ForbiddenError, NotFoundError, UnauthorizedError
 from app.core.log import get_logger
 from app.users.models import User
@@ -29,7 +28,7 @@ class UsersService:
     async def authenticate(self, user_id: UUID) -> User:
         logger.info("authenticate user %s", user_id)
 
-        async def work(session: AsyncSession) -> User | None:
+        async def work(session: Session) -> User | None:
             return await UsersRepository(session).get(user_id)
 
         user = await self._tx.run(work)
@@ -42,7 +41,7 @@ class UsersService:
     async def deactivate(self, user_id: UUID) -> User:
         logger.info("deactivate user %s", user_id)
 
-        async def work(session: AsyncSession) -> User:
+        async def work(session: Session) -> User:
             user = await UsersRepository(session).deactivate(user_id)
             if user is None:
                 raise NotFoundError("User not found")

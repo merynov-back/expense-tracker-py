@@ -18,6 +18,9 @@ from app.core.log import get_logger
 
 logger = get_logger(__name__)
 
+# Session type re-export: routers and services do not import sqlalchemy.
+Session = AsyncSession
+
 MAX_ATTEMPTS = 3
 BACKOFF_SECONDS = (0.05, 0.1)
 RETRYABLE_SQLSTATES = frozenset({"40001", "40P01"})

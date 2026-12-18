@@ -3,10 +3,9 @@ from typing import Annotated
 from uuid import UUID, uuid4
 
 from fastapi import Depends
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.categories.service import CategoriesService, get_categories_service
-from app.core.db import TransactionDep, TransactionRunner
+from app.core.db import Session, TransactionDep, TransactionRunner
 from app.core.errors import ConflictError, ForbiddenError, NotFoundError
 from app.core.idempotency import StoredResponse, claim, request_hash, save
 from app.core.log import get_logger
@@ -41,7 +40,7 @@ class ExpensesService:
         expense_id = uuid4()
         payload_hash = request_hash(data.model_dump(mode="json"))
 
-        async def work(session: AsyncSession) -> StoredResponse:
+        async def work(session: Session) -> StoredResponse:
             if idempotency_key is not None:
                 stored = await claim(session, user.id, idempotency_key, payload_hash)
                 if stored is not None:
@@ -64,7 +63,7 @@ class ExpensesService:
     ) -> Expense:
         logger.info("update expense %s by user %s", expense_id, user.id)
 
-        async def work(session: AsyncSession) -> Expense:
+        async def work(session: Session) -> Expense:
             repository = ExpensesRepository(session)
             current = await repository.get(expense_id)
             if current is None:
@@ -83,7 +82,7 @@ class ExpensesService:
     async def delete(self, expense_id: UUID, user: User) -> None:
         logger.info("delete expense %s by user %s", expense_id, user.id)
 
-        async def work(session: AsyncSession) -> None:
+        async def work(session: Session) -> None:
             repository = ExpensesRepository(session)
             current = await repository.get(expense_id)
             if current is None:
@@ -98,7 +97,7 @@ class ExpensesService:
     ) -> list[SummaryRow]:
         logger.info("summary for campaign %s", campaign)
 
-        async def work(session: AsyncSession) -> list[SummaryRow]:
+        async def work(session: Session) -> list[SummaryRow]:
             return await ExpensesRepository(session).summary(
                 campaign, date_from, date_to
             )
