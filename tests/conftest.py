@@ -29,7 +29,9 @@ def migrated_database() -> None:
 async def _reset_and_seed() -> None:
     engine = create_async_engine(TEST_DATABASE_URL)
     async with engine.begin() as connection:
-        await connection.execute(text("TRUNCATE expenses, categories, users"))
+        await connection.execute(
+            text("TRUNCATE idempotency_keys, expenses, categories, users")
+        )
     async with AsyncSession(engine) as session, session.begin():
         session.add_all(seed_users())
         await session.flush()

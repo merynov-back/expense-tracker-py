@@ -20,11 +20,16 @@ class ExpensesRepository:
         self._session.add(expense)
         await self._session.flush()
         await self._session.refresh(expense)
+        logger.info("add expense: created id %s", expense.id)
         return expense
 
     async def get(self, expense_id: UUID) -> Expense | None:
         logger.info("get expense %s", expense_id)
-        return await self._session.get(Expense, expense_id)
+        expense = await self._session.get(Expense, expense_id)
+        logger.info(
+            "get expense %s: %s", expense_id, "found" if expense else "not found"
+        )
+        return expense
 
     async def update(
         self, expense_id: UUID, version: int, changes: dict[str, Any]
@@ -38,14 +43,20 @@ class ExpensesRepository:
             .returning(Expense)
             .execution_options(populate_existing=True)
         )
-        return (await self._session.scalars(statement)).one_or_none()
+        expense = (await self._session.scalars(statement)).one_or_none()
+        logger.info(
+            "update expense %s: %d row(s) affected", expense_id, int(bool(expense))
+        )
+        return expense
 
     async def delete(self, expense_id: UUID) -> bool:
         logger.info("delete expense %s", expense_id)
         statement = (
             delete(Expense).where(Expense.id == expense_id).returning(Expense.id)
         )
-        return (await self._session.scalars(statement)).one_or_none() is not None
+        deleted = (await self._session.scalars(statement)).one_or_none() is not None
+        logger.info("delete expense %s: %d row(s) affected", expense_id, int(deleted))
+        return deleted
 
     async def summary(
         self, campaign: str, date_from: date, date_to: date
@@ -65,7 +76,9 @@ class ExpensesRepository:
             .group_by(Expense.category_id, Expense.currency)
         )
         rows = await self._session.execute(statement)
-        return [
+        result = [
             SummaryRow(category_id=category_id, currency=currency, total=total)
             for category_id, currency, total in rows
         ]
+        logger.info("summary campaign=%s: %d row(s) returned", campaign, len(result))
+        return result

@@ -4,7 +4,7 @@ from uuid import UUID
 from fastapi import Depends
 
 from app.core.auth import get_current_user_id
-from app.core.db import SessionDep
+from app.core.db import Session, TransactionDep, TransactionRunner
 from app.core.errors import ForbiddenError, NotFoundError, UnauthorizedError
 from app.core.log import get_logger
 from app.users.models import User
@@ -22,12 +22,16 @@ logger = get_logger(__name__)
 
 
 class UsersService:
-    def __init__(self, repository: UsersRepository) -> None:
-        self._repository = repository
+    def __init__(self, tx: TransactionRunner) -> None:
+        self._tx = tx
 
     async def authenticate(self, user_id: UUID) -> User:
         logger.info("authenticate user %s", user_id)
-        user = await self._repository.get(user_id)
+
+        async def work(session: Session) -> User | None:
+            return await UsersRepository(session).get(user_id)
+
+        user = await self._tx.run(work)
         if user is None:
             raise UnauthorizedError("Unknown user")
         if not user.is_active:
@@ -36,14 +40,18 @@ class UsersService:
 
     async def deactivate(self, user_id: UUID) -> User:
         logger.info("deactivate user %s", user_id)
-        user = await self._repository.deactivate(user_id)
-        if user is None:
-            raise NotFoundError("User not found")
-        return user
+
+        async def work(session: Session) -> User:
+            user = await UsersRepository(session).deactivate(user_id)
+            if user is None:
+                raise NotFoundError("User not found")
+            return user
+
+        return await self._tx.run(work, retry=True)
 
 
-def get_users_service(session: SessionDep) -> UsersService:
-    return UsersService(UsersRepository(session))
+def get_users_service(tx: TransactionDep) -> UsersService:
+    return UsersService(tx)
 
 
 async def get_current_user(

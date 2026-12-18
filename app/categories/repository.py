@@ -24,7 +24,11 @@ class CategoriesRepository:
 
     async def get(self, category_id: UUID) -> Category | None:
         logger.info("get category %s", category_id)
-        return await self._session.get(Category, category_id)
+        category = await self._session.get(Category, category_id)
+        logger.info(
+            "get category %s: %s", category_id, "found" if category else "not found"
+        )
+        return category
 
     async def archive(self, category_id: UUID) -> Category | None:
         logger.info("archive category %s", category_id)
@@ -35,12 +39,22 @@ class CategoriesRepository:
             .returning(Category)
             .execution_options(populate_existing=True)
         )
-        return (await self._session.scalars(statement)).one_or_none()
+        category = (await self._session.scalars(statement)).one_or_none()
+        logger.info(
+            "archive category %s: %d row(s) affected", category_id, int(bool(category))
+        )
+        return category
 
     async def has_expenses(self, category_id: UUID) -> bool:
         logger.info("check expenses in category %s", category_id)
         statement = select(exists().where(expenses_table.c.category_id == category_id))
-        return bool(await self._session.scalar(statement))
+        found = bool(await self._session.scalar(statement))
+        logger.info(
+            "check expenses in category %s: %s",
+            category_id,
+            "found" if found else "not found",
+        )
+        return found
 
     async def delete(self, category_id: UUID) -> bool:
         logger.info("delete category %s", category_id)
@@ -52,4 +66,6 @@ class CategoriesRepository:
         except IntegrityError as exc:
             logger.info("delete category %s rejected by FK RESTRICT", category_id)
             raise CategoryInUseError(str(category_id)) from exc
-        return result.one_or_none() is not None
+        deleted = result.one_or_none() is not None
+        logger.info("delete category %s: %d row(s) affected", category_id, int(deleted))
+        return deleted

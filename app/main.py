@@ -5,7 +5,12 @@ from fastapi import FastAPI
 
 from app.categories.router import router as categories_router
 from app.core.config import get_database_url
-from app.core.db import check_database, create_engine, create_sessionmaker
+from app.core.db import (
+    TransactionRunner,
+    check_database,
+    create_engine,
+    create_sessionmaker,
+)
 from app.core.errors import register_error_handler
 from app.core.log import configure_logging
 from app.core.middleware import BusinessProcessMiddleware
@@ -22,7 +27,9 @@ def create_app(database_url: str | None = None) -> FastAPI:
         engine = create_engine(url)
         try:
             await check_database(engine)
-            app.state.sessionmaker = create_sessionmaker(engine)
+            app.state.transaction_runner = TransactionRunner(
+                create_sessionmaker(engine)
+            )
             yield
         finally:
             await engine.dispose()

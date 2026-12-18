@@ -9,6 +9,7 @@ from alembic import context
 from app.categories.models import Category  # noqa: F401
 from app.core.config import get_database_url
 from app.core.db import Base
+from app.core.idempotency import IdempotencyKey  # noqa: F401
 from app.expenses.models import Expense  # noqa: F401
 from app.users.models import User  # noqa: F401
 
