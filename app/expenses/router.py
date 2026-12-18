@@ -2,8 +2,10 @@ from datetime import date
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Header, Query
+from fastapi.responses import JSONResponse
 
+from app.core.idempotency import KEY_MAX_LENGTH
 from app.core.log import get_logger
 from app.expenses.models import (
     Expense,
@@ -25,10 +27,16 @@ CurrentUser = Annotated[User, Depends(get_current_user)]
 
 @router.post("", status_code=201, response_model=ExpenseOut)
 async def create_expense(
-    data: ExpenseCreate, user: CurrentUser, service: Service
-) -> Expense:
+    data: ExpenseCreate,
+    user: CurrentUser,
+    service: Service,
+    idempotency_key: Annotated[
+        str | None, Header(alias="Idempotency-Key", max_length=KEY_MAX_LENGTH)
+    ] = None,
+) -> JSONResponse:
     logger.info("POST /expenses")
-    return await service.create(data, user)
+    result = await service.create(data, user, idempotency_key)
+    return JSONResponse(status_code=result.status_code, content=result.body)
 
 
 @router.get("/summary", response_model=list[SummaryRow])
