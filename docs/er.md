@@ -4,9 +4,9 @@
 
 ```mermaid
 erDiagram
-    users ||--o{ categories : "створює (created_by)"
-    users ||--o{ expenses : "створює (created_by)"
-    categories ||--o{ expenses : "містить (category_id)"
+    users ||--o{ categories : "created_by"
+    users ||--o{ expenses : "created_by"
+    categories ||--o{ expenses : "category_id"
 
     users {
         uuid id PK
