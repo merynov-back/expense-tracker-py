@@ -1,4 +1,4 @@
-.PHONY: format lint typecheck lint-imports test check hooks db mutation indexes data seed verify-staging watch-deploy seed-load
+.PHONY: format lint typecheck lint-imports test check hooks db mutation indexes data seed verify-staging watch-deploy seed-load load
 
 format:
 	uv run ruff format
@@ -50,3 +50,6 @@ watch-deploy:
 
 seed-load:
 	uv run python -m scripts.seed_load
+
+load: db seed-load
+	uv run python -m scripts.run_load
