@@ -8,6 +8,7 @@ dependencies = [
     "fastapi>=0.168.2",
     "pydantic>=2.14.4",
     "sqlalchemy[asyncio]>=2.1.10",
+    "uvicorn>=0.58.0",
 ]
 
 [dependency-groups]
@@ -19,7 +20,6 @@ dev = [
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.8",
-    "uvicorn>=0.58.0",
 ]
 
 [tool.mypy]

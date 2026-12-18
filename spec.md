@@ -86,3 +86,12 @@
 - [ ] `make test` піднімає БД, міграції й запускає всі тести.
 - [ ] `make mutation` (mutmut) для `core/db`; вижилі класифіковані в `docs/mutation-report.md`.
 - [ ] Mutation score `core/db` не менше 95%, вижилі лише еквівалентні або прийнятні.
+
+## CI/CD
+
+- [ ] CI на кожен PR і push у `main`: `ruff format` і `ruff check`, `mypy`, import-linter, тести на Postgres-сервісі раннера, `docker build`, conventional commits.
+- [ ] Мердж у `main` заблоковано без зеленого CI.
+- [ ] Push у `main` → автодеплой на стейдж Render після зеленого CI, без SSH; у CI немає секретів БД.
+- [ ] Міграції структури — на старті контейнера з `lock_timeout`; дані та індекси (`CREATE INDEX CONCURRENTLY`) — окремими командами; seed лише локально.
+- [ ] Blue-green: нова версія отримує трафік лише після `/ready`.
+- [ ] `/version` на стейджі повертає SHA задеплоєного коміту.

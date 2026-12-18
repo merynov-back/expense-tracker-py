@@ -12,6 +12,7 @@ from app.core.db import (
     create_sessionmaker,
 )
 from app.core.errors import register_error_handler
+from app.core.health import router as health_router
 from app.core.log import configure_logging
 from app.core.middleware import BusinessProcessMiddleware
 from app.expenses.router import router as expenses_router
@@ -38,6 +39,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
     app.add_middleware(BusinessProcessMiddleware)
     register_error_handler(app)
 
+    app.include_router(health_router)
     app.include_router(users_router)
     app.include_router(categories_router)
     app.include_router(expenses_router)

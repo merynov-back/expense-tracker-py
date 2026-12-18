@@ -110,6 +110,7 @@ class FakeSession:
     def __init__(self, commit_error: BaseException | None) -> None:
         self.commit_error = commit_error
         self.events: list[str] = []
+        self.statements: list[str] = []
 
     async def __aenter__(self) -> Self:
         return self
@@ -119,6 +120,9 @@ class FakeSession:
 
     def begin(self) -> FakeTransaction:
         return FakeTransaction(self)
+
+    async def execute(self, statement: object) -> None:
+        self.statements.append(str(statement))
 
 
 class FakeSessionmaker:
@@ -413,3 +417,25 @@ def test_get_transaction_runner_returns_app_runner() -> None:
         app=SimpleNamespace(state=SimpleNamespace(transaction_runner=runner))
     )
     assert db.get_transaction_runner(request) is runner  # type: ignore[arg-type]
+
+
+# Readiness
+
+
+def test_database_is_ready_after_select_1(caplog: pytest.LogCaptureFixture) -> None:
+    sessionmaker = FakeSessionmaker()
+    runner = db.TransactionRunner(sessionmaker)  # type: ignore[arg-type]
+    assert asyncio.run(db.is_database_ready(runner)) is True
+    assert sessionmaker.sessions[0].statements == ["SELECT 1"]
+    assert sessionmaker.sessions[0].events == ["begin", "commit", "close"]
+    assert "database is not ready" not in " ".join(logs(caplog))
+
+
+def test_database_is_not_ready_when_select_1_fails(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    sessionmaker = FakeSessionmaker([ConnectionRefusedError("refused")])
+    runner = db.TransactionRunner(sessionmaker)  # type: ignore[arg-type]
+    assert asyncio.run(db.is_database_ready(runner)) is False
+    assert len(sessionmaker.sessions) == 1
+    assert logs(caplog)[-1] == "database is not ready (ConnectionRefusedError)"

@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 
 from fastapi import Depends, Request
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -123,6 +124,20 @@ class TransactionRunner:
                 )
                 await asyncio.sleep(delay)
         raise AssertionError("unreachable")
+
+
+async def is_database_ready(tx: TransactionRunner) -> bool:
+    """SELECT 1 for /ready; a database or connection error means "not ready"."""
+
+    async def ping(session: AsyncSession) -> None:
+        await session.execute(text("SELECT 1"))
+
+    try:
+        await tx.run(ping)
+    except (DBAPIError, OSError) as exc:
+        logger.warning("database is not ready (%s)", type(exc).__name__)
+        return False
+    return True
 
 
 def get_transaction_runner(request: Request) -> TransactionRunner:
