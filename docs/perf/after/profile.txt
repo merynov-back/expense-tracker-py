@@ -1,0 +1,47 @@
+
+  _     ._   __/__   _ _  _  _ _/_   Recorded: 11:29:34  Samples:  30093
+ /_//_/// /_\ / //_// / //_'/ //     Duration: 60.543    CPU time: 22.746
+/   _/                      v5.1.4
+
+Profile at /Users/merynov/Desktop/node/scripts/profile_server.py:25
+
+60.513 MainThread  <thread>:8288117120
+├─ 56.974 _run_module_as_main  <frozen runpy>:173
+│  └─ 56.974 _run_code  <frozen runpy>:65
+│     └─ 56.974 <module>  scripts/profile_server.py:1
+│        └─ 56.974 main  scripts/profile_server.py:20
+│           └─ 56.974 run  uvicorn/main.py:533
+│              └─ 56.974 Server.run  uvicorn/server.py:86
+│                 └─ 56.973 run  asyncio/runners.py:160
+│                    └─ 56.971 Runner.run  asyncio/runners.py:86
+│                       └─ 56.971 _UnixSelectorEventLoop.run_until_complete  asyncio/base_events.py:655
+│                          └─ 56.971 _UnixSelectorEventLoop.run_forever  asyncio/base_events.py:631
+│                             └─ 56.942 _UnixSelectorEventLoop._run_once  asyncio/base_events.py:1922
+│                                ├─ 40.483 KqueueSelector.select  selectors.py:558
+│                                │  └─ 40.256 kqueue.control  <built-in>
+│                                └─ 15.904 Handle._run  asyncio/events.py:86
+│                                   ├─ 14.010 RequestResponseCycle.run_asgi  uvicorn/protocols/http/h11_impl.py:423
+│                                   │     [5 frames hidden]  uvicorn, fastapi, starlette
+│                                   │        13.163 AppBodyLimitMiddleware.__call__  fastapi/_body_limit.py:78
+│                                   │        └─ 13.061 BusinessProcessMiddleware.__call__  app/core/middleware.py:17
+│                                   │           └─ 12.726 ExceptionMiddleware.__call__  starlette/middleware/exceptions.py:47
+│                                   │                 [25 frames hidden]  starlette, fastapi, anyio, uvicorn
+│                                   │                    4.918 run_endpoint_function  fastapi/routing.py:379
+│                                   │                    ├─ 2.274 get_summary  app/expenses/router.py:42
+│                                   │                    │  └─ 2.127 ExpensesService.summary  app/expenses/service.py:95
+│                                   │                    │     └─ 1.960 TransactionRunner.run  app/core/db.py:79
+│                                   │                    │        └─ 1.219 work  app/expenses/service.py:100
+│                                   │                    │           └─ 1.168 ExpensesRepository.summary  app/expenses/repository.py:61
+│                                   │                    └─ 2.001 create_expense  app/expenses/router.py:28
+│                                   │                       └─ 1.897 ExpensesService.create  app/expenses/service.py:35
+│                                   │                          └─ 1.761 TransactionRunner.run  app/core/db.py:79
+│                                   │                             └─ 1.456 work  app/expenses/service.py:43
+│                                   └─ 0.976 _SelectorSocketTransport._read_ready  asyncio/selector_events.py:969
+│                                      └─ 0.959 _SelectorSocketTransport._read_ready__data_received  asyncio/selector_events.py:1009
+├─ 0.823 Session.get  sqlalchemy/orm/session.py:3821
+│     [2 frames hidden]  sqlalchemy
+├─ 0.735 Session.execute  sqlalchemy/orm/session.py:2488
+│  └─ 0.734 Session._execute_internal  sqlalchemy/orm/session.py:2283
+└─ 0.624 Session.flush  sqlalchemy/orm/session.py:4594
+      [2 frames hidden]  <sqlalchemy generated warned() wrappe...
+
