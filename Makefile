@@ -17,6 +17,8 @@ test: db
 	uv run pytest
 	uv run pytest tests/unit -q --cov-fail-under=0 --cov-report=
 	uv run coverage report --include=app/core/db.py --fail-under=100
+	uv run pytest libs/auth/tests -q --cov-fail-under=0 --cov-report=
+	uv run coverage report --include='libs/auth/src/*' --fail-under=100
 
 check: lint typecheck lint-imports test
 

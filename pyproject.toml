@@ -4,12 +4,19 @@ version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.20.1",
+    "expense-auth",
     "asyncpg>=0.32.0",
     "fastapi>=0.168.2",
     "pydantic>=2.14.4",
     "sqlalchemy[asyncio]>=2.1.10",
     "uvicorn>=0.58.0",
 ]
+
+[tool.uv.workspace]
+members = ["libs/auth"]
+
+[tool.uv.sources]
+expense-auth = { workspace = true }
 
 [dependency-groups]
 dev = [
@@ -27,10 +34,11 @@ dev = [
 
 [tool.mypy]
 strict = true
-packages = ["app"]
+mypy_path = "libs/auth/src"
+packages = ["app", "expense_auth"]
 
 [tool.importlinter]
-root_package = "app"
+root_packages = ["app", "expense_auth"]
 
 [[tool.importlinter.contracts]]
 name = "Module boundaries (spec.md)"
@@ -81,6 +89,12 @@ forbidden_modules = [
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
+name = "expense_auth does not depend on app (adr/0006)"
+type = "forbidden"
+source_modules = ["expense_auth"]
+forbidden_modules = ["app"]
+
+[[tool.importlinter.contracts]]
 name = "Layers inside each module (spec.md)"
 type = "layers"
 containers = ["app.users", "app.categories", "app.expenses"]
@@ -88,11 +102,11 @@ layers = ["router", "service", "repository", "models"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
-testpaths = ["tests"]
+testpaths = ["tests", "libs/auth/tests"]
 addopts = "--cov --cov-report=term-missing:skip-covered"
 
 [tool.coverage.run]
-source = ["app"]
+source = ["app", "expense_auth"]
 branch = true
 
 [tool.coverage.report]
