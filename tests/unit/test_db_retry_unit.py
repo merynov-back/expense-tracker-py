@@ -402,6 +402,7 @@ def test_create_engine_and_sessionmaker_do_not_connect() -> None:
     assert isinstance(engine, AsyncEngine)
     sessionmaker = db.create_sessionmaker(engine)
     assert isinstance(sessionmaker, async_sessionmaker)
+    assert sessionmaker.kw["bind"] is engine
     assert sessionmaker.kw["expire_on_commit"] is False
     asyncio.run(engine.dispose())
 

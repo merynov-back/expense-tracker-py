@@ -39,24 +39,23 @@
 1. `test_run_without_retry_argument_makes_one_attempt`: `run` без `retry` при помилці `40P01` робить рівно одну спробу.
 2. `test_deadlock_in_work_is_retried_after_backoff`: `work` отримує саме ті сесії, які відкрив виконавець (`calls == sessionmaker.sessions`).
 3. `check_database`: фейкове з'єднання записує запити, тест перевіряє `["SELECT now()"]`, точний текст логу `database is unavailable: refused` і повне повідомлення `^Database is unavailable$`.
+4. `test_create_engine_and_sessionmaker_do_not_connect`: sessionmaker прив'язаний до engine (`kw["bind"] is engine`).
 
 ## Після посилення тестів
 
-Усього 158 мутантів: убито 154, вижило 4. **Mutation score: 97,5%** (154/158).
+Усього 158 мутантів: убито 156, вижило 2. **Mutation score: 98,7%** (156/158).
 
 | | До | Після |
 |--|----|-------|
-| Убито | 143 | 154 |
-| Вижило | 15 | 4 |
-| Mutation score | 90,5% | 97,5% |
+| Убито | 143 | 156 |
+| Вижило | 15 | 2 |
+| Mutation score | 90,5% | 98,7% |
 
-Мутанти `check_database__mutmut_5` і `_6` (регістр SQL), позначені вище як еквівалентні, теж тепер убиті: тест порівнює текст запиту точно.
+Мутанти `check_database__mutmut_5` і `_6` (регістр SQL), позначені вище як еквівалентні, теж тепер убиті: тест порівнює текст запиту точно. Мутанти `create_sessionmaker__mutmut_1` і `_3` убиті перевіркою прив'язки до engine.
 
 Вижилі після посилення:
 
 | Мутант | Клас | Чому |
 |--------|------|------|
-| `x_create_sessionmaker__mutmut_1` | реальна прогалина | поза топ-3: тест не перевіряє прив'язку сесій до engine |
-| `x_create_sessionmaker__mutmut_3` | реальна прогалина | те саме |
 | `xǁTransactionRunnerǁrun__mutmut_94` | прийнятний | лише лог-округлення паузи |
 | `xǁTransactionRunnerǁrun__mutmut_97` | прийнятний | недосяжний рядок |
