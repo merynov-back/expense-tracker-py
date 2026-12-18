@@ -24,6 +24,7 @@ from scripts.profile_server import INTERVAL_SECONDS
 from scripts.run_load import (
     DURATION_SECONDS,
     LOAD_DATABASE,
+    PERF_DIR,
     RAW_DIR,
     SPAWN_RATE,
     USERS,
@@ -32,8 +33,8 @@ from scripts.run_load import (
 )
 
 LABEL = "profile"
-TREE_OUTPUT = Path("docs/perf/profile.txt")
-REPORT_OUTPUT = Path("docs/perf/profile.md")
+TREE_OUTPUT = PERF_DIR / "profile.txt"
+REPORT_OUTPUT = PERF_DIR / "profile.md"
 TOP = 15
 
 FrameKey = tuple[str, str, int]
@@ -53,7 +54,7 @@ CANDIDATES = [
         {"POST /expenses"},
     ),
     (
-        "authenticate (окрема транзакція)",
+        "authenticate",
         "authenticate",
         "app/users/service.py",
         {"GET /expenses/summary", "POST /expenses", "PATCH /expenses/{id}"},

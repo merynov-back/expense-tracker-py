@@ -25,7 +25,9 @@ from app.core.config import get_database_url
 
 LOCAL_HOSTS = {"localhost", "127.0.0.1"}
 LOAD_DATABASE = "expense_tracker_load"
-RAW_DIR = Path("docs/perf/raw")
+# PERF_DIR keeps earlier results, e.g. PERF_DIR=docs/perf/after make load.
+PERF_DIR = Path(os.environ.get("PERF_DIR", "docs/perf"))
+RAW_DIR = PERF_DIR / "raw"
 LOCUSTFILE = "tests/load/locustfile.py"
 PORT = 8765
 HOST = f"http://127.0.0.1:{PORT}"
