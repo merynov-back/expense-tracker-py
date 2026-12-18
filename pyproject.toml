@@ -36,6 +36,8 @@ layers = [
     "app.core",
 ]
 
+# allow_indirect_imports = true: module -> other module's service -> its
+# repository/models is a legal chain; direct imports are still caught.
 [[tool.importlinter.contracts]]
 name = "users: other modules only via service (spec.md)"
 type = "forbidden"
