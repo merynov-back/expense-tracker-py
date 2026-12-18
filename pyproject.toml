@@ -36,5 +36,49 @@ layers = [
     "app.core",
 ]
 
+# allow_indirect_imports = true: module -> other module's service -> its
+# repository/models is a legal chain; direct imports are still caught.
+[[tool.importlinter.contracts]]
+name = "users: other modules only via service (spec.md)"
+type = "forbidden"
+source_modules = ["app.users"]
+forbidden_modules = [
+    "app.categories.repository",
+    "app.categories.models",
+    "app.expenses.repository",
+    "app.expenses.models",
+]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "categories: other modules only via service (spec.md)"
+type = "forbidden"
+source_modules = ["app.categories"]
+forbidden_modules = [
+    "app.users.repository",
+    "app.users.models",
+    "app.expenses.repository",
+    "app.expenses.models",
+]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "expenses: other modules only via service (spec.md)"
+type = "forbidden"
+source_modules = ["app.expenses"]
+forbidden_modules = [
+    "app.users.repository",
+    "app.users.models",
+    "app.categories.repository",
+    "app.categories.models",
+]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Layers inside each module (spec.md)"
+type = "layers"
+containers = ["app.users", "app.categories", "app.expenses"]
+layers = ["router", "service", "repository", "models"]
+
 [tool.pytest.ini_options]
 pythonpath = ["."]

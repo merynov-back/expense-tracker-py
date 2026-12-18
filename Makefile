@@ -1,4 +1,4 @@
-.PHONY: format lint typecheck lint-imports test check db
+.PHONY: format lint typecheck lint-imports test check hooks db
 
 format:
 	uv run ruff format
@@ -17,6 +17,9 @@ test:
 	uv run pytest
 
 check: lint typecheck lint-imports test
+
+hooks:
+	git config core.hooksPath .githooks
 
 db:
 	docker compose up -d

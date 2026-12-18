@@ -20,7 +20,7 @@
 - **Category**: `id`, `name (unique, без урахування регістру)`, `description?`, `is_archived`, `created_by → User`, `created_at`, `updated_at`.
 - **Expense**: `id`, `campaign` (рядок-ідентифікатор кампанії), `category_id → Category`, `amount (Decimal(12,2), > 0)`, `currency (ISO 4217, 3 символи)`, `spent_on (date)`, `note?`, `created_by → User`, `created_at`, `updated_at`, `version (int)` — для оптимістичного блокування.
 
-Схема БД і основні SQL-запити — [docs/db.md](docs/db.md).
+Схема БД і основні SQL-запити — [docs/db.md](docs/db.md), ER-діаграма — [docs/er.md](docs/er.md).
 
 ## Сценарії та очікувана поведінка
 
@@ -82,3 +82,4 @@
 - [ ] Покриття тестами сервісного шару ≥ 80%; `ruff` і `mypy --strict` без помилок.
 - [ ] Повтор `POST /expenses` з тим самим `Idempotency-Key` не створює дубль.
 - [ ] `router` і `service` не імпортують `sqlalchemy` (`tests/test_layers.py`).
+- [ ] Кожне правило меж модулів зі spec.md має контракт import-linter; git-хуки вмикаються на свіжому клоні через make hooks.
