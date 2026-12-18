@@ -17,6 +17,7 @@ from app.expenses.models import (
     SummaryRow,
 )
 from app.expenses.repository import ExpensesRepository
+from app.users.repository import UsersRepository  # noqa: F401
 from app.users.service import User
 
 logger = get_logger(__name__)
