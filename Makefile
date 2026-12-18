@@ -54,8 +54,8 @@ seed-load:
 load: db seed-load
 	uv run python -m scripts.run_load
 
-profile:
-	uv run python -m scripts.profile_endpoint
+profile: db seed-load
+	uv run python -m scripts.profile_load
 
 explain: db seed-load
 	uv run python -m scripts.explain_queries

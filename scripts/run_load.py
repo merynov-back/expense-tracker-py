@@ -99,19 +99,34 @@ def cpu_seconds(process: psutil.Process) -> float:
     return float(times.user + times.system)
 
 
-def run_once(number: int, database_url: str, sha: str) -> dict[str, object]:
-    env = {**os.environ, "DATABASE_URL": database_url, "GIT_SHA": sha}
+UVICORN_COMMAND = [
+    sys.executable,
+    "-m",
+    "uvicorn",
+    "app.main:app",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    str(PORT),
+]
+
+
+def run_once(
+    label: str,
+    database_url: str,
+    sha: str,
+    server_command: list[str] = UVICORN_COMMAND,
+    server_env: dict[str, str] | None = None,
+) -> dict[str, object]:
+    """One locust run; files go to RAW_DIR with the label as prefix."""
+    env = {
+        **os.environ,
+        **(server_env or {}),
+        "DATABASE_URL": database_url,
+        "GIT_SHA": sha,
+    }
     server = subprocess.Popen(
-        [
-            sys.executable,
-            "-m",
-            "uvicorn",
-            "app.main:app",
-            "--host",
-            "127.0.0.1",
-            "--port",
-            str(PORT),
-        ],
+        server_command,
         env=env,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
@@ -142,7 +157,7 @@ def run_once(number: int, database_url: str, sha: str) -> dict[str, object]:
                 "--host",
                 HOST,
                 "--csv",
-                str(RAW_DIR / f"run{number}"),
+                str(RAW_DIR / label),
             ],
             env={**os.environ, "PYTHONPATH": "."},
             check=False,
@@ -154,12 +169,12 @@ def run_once(number: int, database_url: str, sha: str) -> dict[str, object]:
     finally:
         server.terminate()
         server.wait()
-    with (RAW_DIR / f"run{number}_resources.csv").open("w", newline="") as file:
+    with (RAW_DIR / f"{label}_resources.csv").open("w", newline="") as file:
         writer = csv.writer(file)
         writer.writerow(["second", "cpu_percent", "rss_mb"])
         writer.writerows(sampler.rows)
     return {
-        "run": number,
+        "run": label,
         "version": version,
         "wall_seconds": round(wall, 2),
         "server_cpu_seconds": round(cpu, 2),
@@ -175,7 +190,7 @@ def main() -> None:
     for number in range(1, RUNS + 1):
         database_url = asyncio.run(recreate_copy(get_database_url()))
         print(f"load run {number}/{RUNS}")
-        runs.append(run_once(number, database_url, sha))
+        runs.append(run_once(f"run{number}", database_url, sha))
     params = {
         "locustfile": LOCUSTFILE,
         "users": USERS,
