@@ -6,13 +6,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.core.config import get_database_url
-
-INDEXES = [
-    (
-        "CREATE INDEX CONCURRENTLY IF NOT EXISTS ix_expenses_created_by "
-        "ON expenses (created_by)"
-    ),
-]
+from app.core.indexes import CONCURRENT_INDEXES
 
 
 async def main() -> None:
@@ -20,7 +14,7 @@ async def main() -> None:
     engine = create_async_engine(get_database_url(), isolation_level="AUTOCOMMIT")
     try:
         async with engine.connect() as connection:
-            for statement in INDEXES:
+            for statement in CONCURRENT_INDEXES.values():
                 print(statement)
                 await connection.execute(text(statement))
     finally:

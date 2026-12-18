@@ -10,6 +10,7 @@ from app.categories.models import Category  # noqa: F401
 from app.core.config import get_database_url
 from app.core.db import Base
 from app.core.idempotency import IdempotencyKey  # noqa: F401
+from app.core.indexes import CONCURRENT_INDEXES
 from app.expenses.models import Expense  # noqa: F401
 from app.users.models import User  # noqa: F401
 
@@ -36,6 +37,17 @@ config.set_main_option("sqlalchemy.url", get_database_url())
 # ... etc.
 
 
+def include_object(
+    object: object,
+    name: str | None,
+    type_: str,
+    reflected: bool,
+    compare_to: object,
+) -> bool:
+    """Indexes from make indexes are not managed by migrations."""
+    return not (type_ == "index" and name in CONCURRENT_INDEXES)
+
+
 def run_migrations_offline() -> None:
     """Run migrations in 'offline' mode.
 
@@ -52,6 +64,7 @@ def run_migrations_offline() -> None:
     context.configure(
         url=url,
         target_metadata=target_metadata,
+        include_object=include_object,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
     )
@@ -61,7 +74,11 @@ def run_migrations_offline() -> None:
 
 
 def do_run_migrations(connection: Connection) -> None:
-    context.configure(connection=connection, target_metadata=target_metadata)
+    context.configure(
+        connection=connection,
+        target_metadata=target_metadata,
+        include_object=include_object,
+    )
 
     with context.begin_transaction():
         # Fail fast with 55P03 instead of waiting behind another transaction.
