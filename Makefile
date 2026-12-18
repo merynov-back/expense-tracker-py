@@ -13,7 +13,7 @@ typecheck:
 lint-imports:
 	uv run lint-imports
 
-test:
+test: db
 	uv run pytest
 
 check: lint typecheck lint-imports test
