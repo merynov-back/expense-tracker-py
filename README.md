@@ -11,6 +11,7 @@ Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2 (async), PostgreSQL, Alembic, py
 ## Документи
 
 - [spec.md](spec.md)
+- [docs/er.md](docs/er.md)
 - [standards/](standards/)
 
 ## Локальний запуск
