@@ -1,4 +1,4 @@
-.PHONY: format lint typecheck lint-imports test check hooks db mutation indexes data seed
+.PHONY: format lint typecheck lint-imports test check hooks db mutation indexes data seed verify-staging watch-deploy
 
 format:
 	uv run ruff format
@@ -40,3 +40,10 @@ data:
 
 seed:
 	uv run python -m scripts.seed_local
+
+verify-staging:
+	git fetch -q origin main
+	uv run python -m scripts.verify_staging
+
+watch-deploy:
+	uv run python -m scripts.watch_deploy
