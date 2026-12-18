@@ -1,4 +1,4 @@
-.PHONY: format lint typecheck lint-imports test check hooks db
+.PHONY: format lint typecheck lint-imports test check hooks db mutation
 
 format:
 	uv run ruff format
@@ -25,3 +25,7 @@ db:
 	docker compose up -d
 	until docker compose exec -T postgres pg_isready -h 127.0.0.1 -U expense -d expense_tracker >/dev/null 2>&1; do sleep 1; done
 	uv run alembic upgrade head
+
+mutation:
+	uv run mutmut run
+	uv run mutmut results
