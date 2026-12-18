@@ -13,3 +13,4 @@ htmlcov/
 .vscode/
 .idea/
 mutants/
+watch-deploy.log
