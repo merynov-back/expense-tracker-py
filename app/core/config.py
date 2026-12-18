@@ -1,3 +1,4 @@
+import json
 import os
 
 # PostgreSQL 16 on port 5435: separate DB for this branch and tests
@@ -8,7 +9,7 @@ DEFAULT_DATABASE_URL = (
 
 
 def get_database_url() -> str:
-    return os.environ.get('DATABASE_URL', DEFAULT_DATABASE_URL)
+    return os.environ.get("DATABASE_URL", DEFAULT_DATABASE_URL)
 
 
 def get_git_sha() -> str:
