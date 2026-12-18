@@ -26,6 +26,8 @@
 - **Category**: `id`, `name (unique, без урахування регістру)`, `description?`, `is_archived`, `created_by → User`, `created_at`, `updated_at`.
 - **Expense**: `id`, `campaign` (рядок-ідентифікатор кампанії), `category_id → Category`, `amount (Decimal(12,2), > 0)`, `currency (ISO 4217, 3 символи)`, `spent_on (date)`, `note?`, `created_by → User`, `created_at`, `updated_at`, `version (int)` — для оптимістичного блокування.
 
+ER-діаграма: [docs/er.md](docs/er.md).
+
 ## Схема БД
 
 **users**
@@ -137,3 +139,4 @@
 - [ ] `amount ≤ 0` або невірна валюта → `422`.
 - [ ] Summary коректно агрегує суми (перевірено тестами з фіксованими даними).
 - [ ] Покриття тестами сервісного шару ≥ 80%; `ruff` і `mypy --strict` без помилок.
+- [ ] Кожне правило меж модулів зі spec.md має контракт import-linter; git-хуки вмикаються на свіжому клоні через make hooks.

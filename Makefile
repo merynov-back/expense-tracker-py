@@ -1,4 +1,4 @@
-.PHONY: format lint typecheck lint-imports test check
+.PHONY: format lint typecheck lint-imports test check hooks
 
 format:
 	uv run ruff format
@@ -17,3 +17,6 @@ test:
 	uv run pytest
 
 check: lint typecheck lint-imports test
+
+hooks:
+	git config core.hooksPath .githooks
