@@ -14,19 +14,13 @@
 | `expenses`   | витрати кампаній, агрегати              | `core`, `users`, `categories` (service) | —                          |
 | `core`       | конфіг, сесія БД, помилки, auth-залежності | —                                    | будь-які доменні модулі    |
 
-Граф залежностей (стрілка = «залежить від»), без циклів:
-
-- `users → core`
-- `categories → users, core`
-- `expenses → categories, users, core`
-
 ## Сутності
 
 - **User**: `id (UUID)`, `email (unique)`, `full_name`, `role (admin|member)`, `is_active`, `created_at`.
 - **Category**: `id`, `name (unique, без урахування регістру)`, `description?`, `is_archived`, `created_by → User`, `created_at`, `updated_at`.
 - **Expense**: `id`, `campaign` (рядок-ідентифікатор кампанії), `category_id → Category`, `amount (Decimal(12,2), > 0)`, `currency (ISO 4217, 3 символи)`, `spent_on (date)`, `note?`, `created_by → User`, `created_at`, `updated_at`, `version (int)` — для оптимістичного блокування.
 
-Схема БД і основні SQL-запити — [docs/db.md](docs/db.md), ER-діаграма — [docs/er.md](docs/er.md).
+Схема БД і основні SQL-запити — [docs/db.md](docs/db.md).
 
 ## Сценарії та очікувана поведінка
 
@@ -50,7 +44,7 @@
 | `401` | `UNAUTHORIZED` | відсутні або невалідні облікові дані |
 | `403` | `FORBIDDEN` | немає прав (member змінює чужу витрату, дії лише для admin); вхід деактивованого користувача |
 | `404` | `NOT_FOUND` | ресурс за `id` не існує |
-| `409` | `CONFLICT` | застаріла `version`; видалення категорії з витратами; дубль `email` або назви категорії |
+| `409` | `CONFLICT` | застаріла `version`; видалення категорії з витратами; дубль `email` або назви категорії; повтор `Idempotency-Key` з іншим тілом |
 | `422` | `VALIDATION_ERROR` | помилка валідації полів (`amount ≤ 0`, невірна валюта, відсутня `version`); категорії немає або вона архівна |
 | `500` | `INTERNAL_ERROR` | неочікувана помилка; `details` не містить внутрішніх деталей |
 | `503` | `SERVICE_UNAVAILABLE` | БД недоступна |
@@ -67,7 +61,6 @@
 
 - Усі грошові значення — `Decimal`, не `float`.
 - Пагінація списків (`limit ≤ 100`, `offset`), фільтри за `campaign`, `category_id`, датами.
-- Єдиний формат помилок: `{"error": {"code", "message", "details"}}`.
 - Міграції лише через Alembic; зміни в архітектурі фіксуються в `adr/`.
 
 ## Out of scope
