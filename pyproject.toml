@@ -16,6 +16,7 @@ dev = [
     "import-linter>=2.18",
     "mypy>=2.5.0",
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
     "ruff>=0.17.8",
 ]
 
@@ -82,3 +83,11 @@ layers = ["router", "service", "repository", "models"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+addopts = "--cov --cov-report=term-missing:skip-covered"
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 80
