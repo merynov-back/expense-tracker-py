@@ -71,6 +71,8 @@ Accepted
 - **B1 (замість B2):** FastAPI `Depends` для БД і користувача; `contextvars` для `business_process_id`, ініціалізація в одному middleware, логер читає ID з `contextvars` на всіх рівнях, включно з репозиторіями.
 - **C1:** один глобальний обробник помилок замість `try/except` у кожній функції.
 
+B1 частково замінено в [ADR 0003](0003-idempotency-and-retries.md): сервіси отримують виконавець транзакції замість сесії.
+
 ## Consequences
 
 - Потрібна залежність `asyncpg` і запущений PostgreSQL 16 на порту `5435`.
