@@ -20,7 +20,7 @@ from app.main import create_app
 from tests.seed import seed_categories, seed_expenses, seed_users
 
 
-@pytest.fixture(scope="session", autouse=True)
+@pytest.fixture(scope="session")
 def migrated_database() -> None:
     """Schema is created only by Alembic migrations."""
     command.upgrade(Config("alembic.ini"), "head")
@@ -42,7 +42,7 @@ async def _reset_and_seed() -> None:
 
 
 @pytest.fixture
-def client() -> Iterator[TestClient]:
+def client(migrated_database: None) -> Iterator[TestClient]:
     """App on the real database, reset to static test data for every test."""
     asyncio.run(_reset_and_seed())
     with TestClient(create_app()) as test_client:
