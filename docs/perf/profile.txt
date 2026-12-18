@@ -1,93 +1,53 @@
-{
-  "endpoint": "POST /expenses",
-  "p95_ms_avg_over_runs": 20.3,
-  "warmup_status": 201,
-  "profiled_status": 201,
-  "interval_seconds": 0.0001
-}
 
-  _     ._   __/__   _ _  _  _ _/_   Recorded: 10:26:13  Samples:  104
- /_//_/// /_\ / //_// / //_'/ //     Duration: 0.020     CPU time: 0.010
+  _     ._   __/__   _ _  _  _ _/_   Recorded: 10:37:51  Samples:  33114
+ /_//_/// /_\ / //_// / //_'/ //     Duration: 60.578    CPU time: 24.411
 /   _/                      v5.1.4
 
-Profile at /Users/merynov/Desktop/node/scripts/profile_endpoint.py:79
+Profile at /Users/merynov/Desktop/node/scripts/profile_server.py:25
 
-0.0197 MainThread  <thread>:8288117120
-├─ 0.0167 _run_module_as_main  <frozen runpy>:173
-│  └─ 0.0167 _run_code  <frozen runpy>:65
-│     └─ 0.0167 <module>  scripts/profile_endpoint.py:1
-│        └─ 0.0167 run  asyncio/runners.py:160
-│           └─ 0.0167 Runner.run  asyncio/runners.py:86
-│              └─ 0.0167 _UnixSelectorEventLoop.run_until_complete  asyncio/base_events.py:655
-│                 └─ 0.0167 _UnixSelectorEventLoop.run_forever  asyncio/base_events.py:631
-│                    └─ 0.0166 _UnixSelectorEventLoop._run_once  asyncio/base_events.py:1922
-│                       └─ 0.0165 Handle._run  asyncio/events.py:86
-│                          └─ 0.0164 main  scripts/profile_endpoint.py:65
-│                             └─ 0.0164 send  scripts/profile_endpoint.py:42
-│                                └─ 0.0164 AsyncClient.post  httpx2/_client.py:2024
-│                                      [11 frames hidden]  httpx2, fastapi, starlette
-│                                         0.0157 AppBodyLimitMiddleware.__call__  fastapi/_body_limit.py:78
-│                                         └─ 0.0157 BusinessProcessMiddleware.__call__  app/core/middleware.py:17
-│                                            └─ 0.0156 ExceptionMiddleware.__call__  starlette/middleware/exceptions.py:47
-│                                                  [22 frames hidden]  starlette, fastapi, anyio
-│                                                     0.0105 run_endpoint_function  fastapi/routing.py:379
-│                                                     └─ 0.0105 create_expense  app/expenses/router.py:28
-│                                                        └─ 0.0105 ExpensesService.create  app/expenses/service.py:35
-│                                                           └─ 0.0104 TransactionRunner.run  app/core/db.py:79
-│                                                              ├─ 0.0098 work  app/expenses/service.py:43
-│                                                              │  ├─ 0.0052 claim  app/core/idempotency.py:50
-│                                                              │  │  └─ 0.0050 AsyncSession.scalar  sqlalchemy/ext/asyncio/session.py:697
-│                                                              │  │        [10 frames hidden]  sqlalchemy, asyncpg
-│                                                              │  ├─ 0.0021 ExpensesRepository.add  app/expenses/repository.py:18
-│                                                              │  │  ├─ 0.0012 AsyncSession.flush  sqlalchemy/ext/asyncio/session.py:1023
-│                                                              │  │  │     [4 frames hidden]  sqlalchemy, asyncpg
-│                                                              │  │  │        0.0008 PreparedStatement.__do_execute  asyncpg/prepared_stmt.py:254
-│                                                              │  │  │        └─ 0.0007 _SelectorSocketTransport.write  asyncio/selector_events.py:1055
-│                                                              │  │  │           ├─ 0.0005 socket.send  <built-in>
-│                                                              │  │  │           └─ 0.0002 [self]  asyncio/selector_events.py
-│                                                              │  │  ├─ 0.0004 AsyncSession.refresh  sqlalchemy/ext/asyncio/session.py:512
-│                                                              │  │  │     [6 frames hidden]  sqlalchemy, asyncpg
-│                                                              │  │  └─ 0.0003 BusinessProcessLogger.info  logging/__init__.py:1920
-│                                                              │  │     └─ 0.0003 BusinessProcessLogger.log  logging/__init__.py:1955
-│                                                              │  │        └─ 0.0003 Logger.log  logging/__init__.py:1594
-│                                                              │  ├─ 0.0018 save  app/core/idempotency.py:81
-│                                                              │  │  ├─ 0.0006 InstrumentedAttribute.__set__  sqlalchemy/orm/attributes.py:542
-│                                                              │  │  │     [2 frames hidden]  sqlalchemy
-│                                                              │  │  ├─ 0.0006 AsyncSession.flush  sqlalchemy/ext/asyncio/session.py:1023
-│                                                              │  │  │     [5 frames hidden]  sqlalchemy, asyncpg
-│                                                              │  │  │        0.0006 PreparedStatement.__do_execute  asyncpg/prepared_stmt.py:254
-│                                                              │  │  │        └─ 0.0003 _SelectorSocketTransport.write  asyncio/selector_events.py:1055
-│                                                              │  │  │           └─ 0.0003 socket.send  <built-in>
-│                                                              │  │  ├─ 0.0003 AsyncSession.get  sqlalchemy/ext/asyncio/session.py:787
-│                                                              │  │  │     [6 frames hidden]  sqlalchemy, asyncpg
-│                                                              │  │  └─ 0.0002 [self]  app/core/idempotency.py
-│                                                              │  └─ 0.0007 CategoriesService.ensure_active  app/categories/service.py:16
-│                                                              │     └─ 0.0007 CategoriesRepository.get  app/categories/repository.py:25
-│                                                              │        ├─ 0.0005 AsyncSession.get  sqlalchemy/ext/asyncio/session.py:787
-│                                                              │        │     [6 frames hidden]  sqlalchemy, asyncpg
-│                                                              │        └─ 0.0002 BusinessProcessLogger.info  logging/__init__.py:1920
-│                                                              │           └─ 0.0002 BusinessProcessLogger.log  logging/__init__.py:1955
-│                                                              └─ 0.0004 AsyncSessionTransaction.__aexit__  sqlalchemy/ext/asyncio/session.py:2276
-│                                                                    [6 frames hidden]  sqlalchemy, asyncpg
-│                                                     0.0035 solve_dependencies  fastapi/dependencies/utils.py:690
-│                                                     └─ 0.0026 get_current_user  app/users/service.py:57
-│                                                        └─ 0.0026 UsersService.authenticate  app/users/service.py:28
-│                                                           └─ 0.0026 TransactionRunner.run  app/core/db.py:79
-│                                                              ├─ 0.0017 work  app/users/service.py:31
-│                                                              │  └─ 0.0017 UsersRepository.get  app/users/repository.py:16
-│                                                              │     └─ 0.0017 AsyncSession.get  sqlalchemy/ext/asyncio/session.py:787
-│                                                              │           [10 frames hidden]  sqlalchemy, asyncpg
-│                                                              └─ 0.0007 AsyncSessionTransaction.__aexit__  sqlalchemy/ext/asyncio/session.py:2276
-│                                                                    [6 frames hidden]  sqlalchemy, asyncpg
-├─ 0.0011 Session.flush  sqlalchemy/orm/session.py:4594
-│     [14 frames hidden]  <sqlalchemy generated warned() wrappe...
-├─ 0.0007 Session.get  sqlalchemy/orm/session.py:3821
-│     [8 frames hidden]  sqlalchemy
-├─ 0.0004 [self]  <thread>
-├─ 0.0003 Session.refresh  sqlalchemy/orm/session.py:3284
+60.577 MainThread  <thread>:8288117120
+├─ 56.219 _run_module_as_main  <frozen runpy>:173
+│  └─ 56.219 _run_code  <frozen runpy>:65
+│     └─ 56.219 <module>  scripts/profile_server.py:1
+│        └─ 56.219 main  scripts/profile_server.py:20
+│           └─ 56.219 run  uvicorn/main.py:533
+│              └─ 56.219 Server.run  uvicorn/server.py:86
+│                 └─ 56.218 run  asyncio/runners.py:160
+│                    └─ 56.217 Runner.run  asyncio/runners.py:86
+│                       └─ 56.217 _UnixSelectorEventLoop.run_until_complete  asyncio/base_events.py:655
+│                          └─ 56.217 _UnixSelectorEventLoop.run_forever  asyncio/base_events.py:631
+│                             └─ 56.180 _UnixSelectorEventLoop._run_once  asyncio/base_events.py:1922
+│                                ├─ 39.052 KqueueSelector.select  selectors.py:558
+│                                │  └─ 38.819 kqueue.control  <built-in>
+│                                └─ 16.538 Handle._run  asyncio/events.py:86
+│                                   ├─ 14.633 RequestResponseCycle.run_asgi  uvicorn/protocols/http/h11_impl.py:423
+│                                   │     [5 frames hidden]  uvicorn, fastapi, starlette
+│                                   │        13.753 AppBodyLimitMiddleware.__call__  fastapi/_body_limit.py:78
+│                                   │        └─ 13.652 BusinessProcessMiddleware.__call__  app/core/middleware.py:17
+│                                   │           └─ 13.328 ExceptionMiddleware.__call__  starlette/middleware/exceptions.py:47
+│                                   │                 [22 frames hidden]  starlette, fastapi, anyio, uvicorn
+│                                   │                    5.689 solve_dependencies  fastapi/dependencies/utils.py:690
+│                                   │                    └─ 2.462 get_current_user  app/users/service.py:57
+│                                   │                       └─ 2.437 UsersService.authenticate  app/users/service.py:28
+│                                   │                          └─ 2.105 TransactionRunner.run  app/core/db.py:79
+│                                   │                             └─ 1.000 work  app/users/service.py:31
+│                                   │                                └─ 0.965 UsersRepository.get  app/users/repository.py:16
+│                                   │                    4.265 run_endpoint_function  fastapi/routing.py:379
+│                                   │                    ├─ 1.964 get_summary  app/expenses/router.py:42
+│                                   │                    │  └─ 1.826 ExpensesService.summary  app/expenses/service.py:95
+│                                   │                    │     └─ 1.665 TransactionRunner.run  app/core/db.py:79
+│                                   │                    │        └─ 1.088 work  app/expenses/service.py:100
+│                                   │                    │           └─ 1.054 ExpensesRepository.summary  app/expenses/repository.py:61
+│                                   │                    └─ 1.671 create_expense  app/expenses/router.py:28
+│                                   │                       └─ 1.590 ExpensesService.create  app/expenses/service.py:35
+│                                   │                          └─ 1.467 TransactionRunner.run  app/core/db.py:79
+│                                   │                             └─ 1.246 work  app/expenses/service.py:43
+│                                   └─ 1.073 _SelectorSocketTransport._read_ready  asyncio/selector_events.py:969
+│                                      └─ 1.057 _SelectorSocketTransport._read_ready__data_received  asyncio/selector_events.py:1009
+├─ 1.597 Session.get  sqlalchemy/orm/session.py:3821
 │     [5 frames hidden]  sqlalchemy
-├─ 0.0002 SessionTransaction.__exit__  sqlalchemy/engine/util.py:126
-│     [3 frames hidden]  <sqlalchemy generated _go() wrapper f...
-└─ 0.0002 Session.scalar  sqlalchemy/orm/session.py:2599
-      [2 frames hidden]  sqlalchemy
+├─ 0.711 Session.execute  sqlalchemy/orm/session.py:2488
+│  └─ 0.709 Session._execute_internal  sqlalchemy/orm/session.py:2283
+└─ 0.625 Session.flush  sqlalchemy/orm/session.py:4594
+      [3 frames hidden]  <sqlalchemy generated warned() wrappe...
 
