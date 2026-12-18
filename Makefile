@@ -1,4 +1,4 @@
-.PHONY: format lint typecheck lint-imports test check
+.PHONY: format lint typecheck lint-imports test check db
 
 format:
 	uv run ruff format
@@ -17,3 +17,7 @@ test:
 	uv run pytest
 
 check: lint typecheck lint-imports test
+
+db:
+	docker compose up -d
+	until docker compose exec -T postgres pg_isready -h 127.0.0.1 -U expense -d expense_tracker >/dev/null 2>&1; do sleep 1; done
