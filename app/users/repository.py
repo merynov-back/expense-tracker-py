@@ -15,7 +15,9 @@ class UsersRepository:
 
     async def get(self, user_id: UUID) -> User | None:
         logger.info("get user %s", user_id)
-        return await self._session.get(User, user_id)
+        user = await self._session.get(User, user_id)
+        logger.info("get user %s: %s", user_id, "found" if user else "not found")
+        return user
 
     async def deactivate(self, user_id: UUID) -> User | None:
         logger.info("deactivate user %s", user_id)
@@ -26,4 +28,6 @@ class UsersRepository:
             .returning(User)
             .execution_options(populate_existing=True)
         )
-        return (await self._session.scalars(statement)).one_or_none()
+        user = (await self._session.scalars(statement)).one_or_none()
+        logger.info("deactivate user %s: %d row(s) affected", user_id, int(bool(user)))
+        return user

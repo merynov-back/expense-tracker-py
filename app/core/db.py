@@ -86,9 +86,20 @@ class TransactionRunner:
             logger.info("transaction attempt %d/%d", attempt, attempts)
             phase: Phase = "work"
             try:
-                async with self._sessionmaker() as session, session.begin():
-                    result = await work(session)
-                    phase = "commit"
+                async with self._sessionmaker() as session:
+                    try:
+                        async with session.begin():
+                            logger.info("transaction begin")
+                            result = await work(session)
+                            phase = "commit"
+                    except Exception as exc:
+                        logger.warning(
+                            "transaction rollback (%s, sqlstate=%s)",
+                            type(exc).__name__,
+                            _sqlstate(exc),
+                        )
+                        raise
+                    logger.info("transaction commit")
                 return result
             except Exception as exc:
                 if attempt == attempts or not _is_retryable(exc, phase):

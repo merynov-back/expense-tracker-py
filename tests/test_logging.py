@@ -53,3 +53,21 @@ def test_business_process_id_differs_between_requests(
     second = {r.business_process_id for r in caplog.records}
     assert len(first) == len(second) == 1
     assert first != second
+
+
+def test_transaction_and_operation_logs_share_business_process_id(
+    client: TestClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.INFO, logger="app")
+    response = client.patch(
+        f"/expenses/{MEMBER_EXPENSE_ID}",
+        json={"version": 1},
+        headers={"X-User-Id": str(MEMBER_ID)},
+    )
+    assert response.status_code == 200
+
+    messages = [r.getMessage() for r in caplog.records]
+    assert "transaction begin" in messages
+    assert f"update expense {MEMBER_EXPENSE_ID}: 1 row(s) affected" in messages
+    assert "transaction commit" in messages
+    assert len({r.business_process_id for r in caplog.records}) == 1
