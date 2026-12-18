@@ -198,3 +198,49 @@
 | Критерій «100% гілок `core/db`» нічим не перевірявся | AI позначив, рев'ю користувача | `b7d4bbf` |
 | Мутанти `create_sessionmaker` — реальна прогалина | AI позначив у звіті, рев'ю користувача | `c079d78` |
 | `make check` / `make test` | ruff, mypy, import-linter без зауважень; `88 passed`; покриття 87,78%, `core/db` 100%; mutation score 90,5% → 98,7% | — |
+
+---
+
+# AI-лог: lab4 (гілки `lab4-cicd`, `lab4-staging`, `lab4-staging-check`, `lab4-ci-audit`, `lab4-ci-audit-doc`, `lab4-defense`)
+
+## 1. Розділ «CI/CD» і ADR 0005 — `742c9da`, `505e55a`
+
+- **Користувач — задача:** змержити PR #5; гілка `lab4-cicd`; розділ «CI/CD» у `spec.md` із заданими критеріями; ADR 0005 (GitHub Actions, Render + Neon, свій скрипт conventional commits) з причинами й мінусами від користувача.
+- **AI:** змержив PR #5, написав розділ і ADR; умови безкоштовних тарифів записав зі слів користувача.
+
+## 2. Ендпоінти, міграції, Dockerfile, CI — `8b99379`, `0db67b2`, `19d37d1`, `0cea89d`, `d021dd3`
+
+- **Користувач — задача:** `/version` і `/ready` (`SELECT 1` у `core/db`); `lock_timeout` у міграціях, `make indexes` / `make data` / `make seed`, тест на заблоковану таблицю; Dockerfile (не root, міграції на старті, uvicorn на `$PORT`); GitHub Actions на PR і push у `main`; PR і зелений CI.
+- **AI:** реалізував; тест `lock_timeout` перевірив без `SET` (падає з «DID NOT RAISE»); образ перевірив локально на БД із docker compose; `uvicorn` переніс в основні залежності; позначив, що індекс із `make indexes` ламає `alembic check` і що мердж у `main` ще не заблоковано.
+- **Користувач — рев'ю і правки:** `include_object` з іменами індексів в одному місці (не в `scripts/`); захист `main` через `gh api`; змержити PR #6 після зеленого CI.
+- **AI:** `app/core/indexes.py` + `include_object`, `alembic check` без розбіжностей; захист увімкнено; PR #6 змержено.
+
+## 3. Стейдж — `42034a4`, `eb89de2`, `9c51fea`
+
+- **Користувач — задача:** `make verify-staging`, `make watch-deploy`, `docs/staging.md`; `watch-deploy` під час мерджу, результати окремим PR.
+- **AI:** PR #7; `watch-deploy`: 112 опитувань, 0 без `200`, стара версія після нової не відповідала; `verify-staging` → OK; результати в PR #8.
+- **Користувач — рев'ю і правки:** оновити PR #8 свіжим `main` (merge), змержити, після деплою `verify-staging`.
+- **AI:** PR #8 змержено, стейдж віддав `ae95a5c` через 143 с, `verify-staging` → OK.
+
+## 4. Аудит CI — PR #9, `ae06125`
+
+- **Користувач — задача:** 7 навмисних поломок окремими комітами й прогонами, щоразу відкочуючи попередню; показати, що PR BLOCKED і мердж не проходить; закрити PR; `docs/ci-audit.md` окремим PR.
+- **AI:** коміти з `--no-verify`, щоб локальні хуки не зупинили поломку до CI; у кожному прогоні впав лише свій джоб; `gh pr merge` відмовив; PR #9 закрито без мерджу; PR #10 змержено.
+
+## 5. DEFENSE-lab4 — `c83dc02`
+
+- **Користувач:** текст `DEFENSE-lab4.md` написав сам.
+- **AI:** закомітив дослівно.
+
+## Перевірки та виправлені помилки (lab4)
+
+| Що | Як виявлено | Виправлення |
+|----|-------------|-------------|
+| Тест `lock_timeout` міг бути хибно зеленим | AI: прогін без `SET lock_timeout` → «DID NOT RAISE» | тест справді перевіряє `alembic/env.py` (`0db67b2`) |
+| `uvicorn` лише в dev-залежностях: образ не стартував би | AI: Dockerfile | `uvicorn` в основних залежностях (`19d37d1`) |
+| Індекс із `make indexes` ламав `alembic check` | AI: `alembic check` після `make indexes` | `include_object` (`d021dd3`) |
+| Мердж у `main` не був заблокований без зеленого CI | AI позначив, рев'ю користувача | захист `main`, перевірено PR #9 |
+| Простій під час деплою | `make watch-deploy` | 0 опитувань без `200` (`9c51fea`) |
+| PR #8 відстав від `main` (вимога актуальної гілки) | AI | merge `main` у гілку (`65dc1be`) |
+| CI ловить кожну поломку | 7 поломок → 7 впалих джобів, решта зелені | `docs/ci-audit.md` (`ae06125`) |
+| `make check` / CI | 96 passed; `core/db` 100%; усі джоби CI зелені | — |
