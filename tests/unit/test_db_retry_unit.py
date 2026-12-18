@@ -229,6 +229,7 @@ def test_deadlock_in_work_is_retried_after_backoff(
     work, calls = failing_work(dbapi_error("40P01"))
     assert run(sessionmaker, work, retry=True) == "ok"
     assert len(calls) == 2
+    assert calls == sessionmaker.sessions
     assert sessionmaker.sessions[0].events == ["begin", "rollback", "close"]
     assert sessionmaker.sessions[1].events == ["begin", "commit", "close"]
     assert sleeps == [0.05]
@@ -273,6 +274,15 @@ def test_retryable_error_without_retry_is_raised_at_once(sleeps: list[float]) ->
     work, calls = failing_work(dbapi_error("40P01"))
     with pytest.raises(DBAPIError):
         run(FakeSessionmaker(), work, retry=False)
+    assert len(calls) == 1
+    assert sleeps == []
+
+
+def test_run_without_retry_argument_makes_one_attempt(sleeps: list[float]) -> None:
+    runner = db.TransactionRunner(FakeSessionmaker())  # type: ignore[arg-type]
+    work, calls = failing_work(dbapi_error("40P01"))
+    with pytest.raises(DBAPIError):
+        asyncio.run(runner.run(work))
     assert len(calls) == 1
     assert sleeps == []
 
@@ -337,18 +347,23 @@ def test_loop_without_attempts_is_unreachable(
 
 
 class FakeConnection:
+    def __init__(self, statements: list[str]) -> None:
+        self._statements = statements
+
     async def scalar(self, statement: object) -> str:
+        self._statements.append(str(statement))
         return "2026-12-18 00:00:00+00:00"
 
 
 class FakeConnect:
-    def __init__(self, error: BaseException | None) -> None:
+    def __init__(self, error: BaseException | None, statements: list[str]) -> None:
         self._error = error
+        self._statements = statements
 
     async def __aenter__(self) -> FakeConnection:
         if self._error is not None:
             raise self._error
-        return FakeConnection()
+        return FakeConnection(self._statements)
 
     async def __aexit__(self, *args: object) -> None:
         return None
@@ -357,23 +372,29 @@ class FakeConnect:
 class FakeEngine:
     def __init__(self, error: BaseException | None = None) -> None:
         self._error = error
+        self.statements: list[str] = []
 
     def connect(self) -> FakeConnect:
-        return FakeConnect(self._error)
+        return FakeConnect(self._error, self.statements)
 
 
 def test_check_database_passes_when_select_now_works(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    asyncio.run(db.check_database(FakeEngine()))  # type: ignore[arg-type]
+    engine = FakeEngine()
+    asyncio.run(db.check_database(engine))  # type: ignore[arg-type]
+    assert engine.statements == ["SELECT now()"]
     assert "database is available, now()=2026-12-18 00:00:00+00:00" in logs(caplog)
 
 
-def test_check_database_raises_when_database_is_unavailable() -> None:
+def test_check_database_raises_when_database_is_unavailable(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     error = ConnectionRefusedError("refused")
-    with pytest.raises(RuntimeError, match="Database is unavailable") as raised:
+    with pytest.raises(RuntimeError, match="^Database is unavailable$") as raised:
         asyncio.run(db.check_database(FakeEngine(error)))  # type: ignore[arg-type]
     assert raised.value.__cause__ is error
+    assert logs(caplog) == ["database is unavailable: refused"]
 
 
 def test_create_engine_and_sessionmaker_do_not_connect() -> None:
